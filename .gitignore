@@ -1,0 +1,9 @@
+node_modules/
+client/dist/
+server/data/
+.env
+.env.*
+!.env.example
+*.log
+# Carpeta local de la CLI de Netlify (contiene el id del sitio)
+.netlify/

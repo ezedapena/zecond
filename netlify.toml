@@ -1,0 +1,43 @@
+# Configuración de Netlify para Zecond. Ver docs/08-netlify.md.
+#
+# OJO: las variables de entorno de la app (APP_SECRET, ANTHROPIC_API_KEY,
+# ZECOND_OWNER_EMAILS...) NO van acá: este archivo es público y además Netlify
+# no se las pasa a las funciones. Se cargan en el panel de Netlify o con
+# `netlify env:set`.
+
+[build]
+  # Compila la app React (client/dist). La API la empaqueta Netlify solo.
+  command = "npm run build"
+  publish = "client/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# La app es de una sola página: cualquier ruta (ej. /metas) devuelve index.html
+# y el ruteo lo hace React. La función de /api/* tiene prioridad sobre esta regla.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Cabeceras de seguridad para las pantallas (la API pone las suyas en app.ts:
+# estas reglas no se aplican a las respuestas de funciones).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "same-origin"
+    Permissions-Policy = "microphone=(self), camera=(), geolocation=(), payment=()"
+
+# El service worker siempre fresco, así una versión nueva se instala enseguida.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
